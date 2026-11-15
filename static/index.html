@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LastMile MAS — демо</title>
+<style>
+  :root{
+    --bg:#0b0e14; --card:#121924; --line:#1e2836; --txt:#dfe7f1; --dim:#8b98ab;
+    --acc:#29d391; --blue:#4da3ff; --amber:#ffb020; --red:#ff5470; --violet:#b06bff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);
+       font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  header{display:flex;align-items:center;justify-content:space-between;gap:16px;
+         padding:14px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .brand{display:flex;align-items:baseline;gap:10px}
+  h1{font-size:18px;margin:0;letter-spacing:.3px}
+  .sub{color:var(--dim);font-size:12px}
+  .badges{display:flex;gap:8px;flex-wrap:wrap}
+  .badge{font-size:12px;padding:4px 10px;border:1px solid var(--line);
+         border-radius:999px;color:var(--dim);background:#0f1622}
+  .badge.ok{color:var(--acc);border-color:#1c4536}
+  .badge.run{color:var(--blue);border-color:#1c3350}
+  .badge.bad{color:var(--red);border-color:#4a1f2b}
+  main{display:grid;grid-template-columns:minmax(420px,1fr) 430px;gap:16px;padding:16px 20px 28px}
+  @media(max-width:1150px){main{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+  .card+.card{margin-top:14px}
+  .card-title{font-size:12px;text-transform:uppercase;letter-spacing:.8px;
+              color:var(--dim);margin-bottom:10px;display:flex;justify-content:space-between}
+  .hint{text-transform:none;letter-spacing:0;font-size:11px}
+  canvas{width:100%;max-width:640px;aspect-ratio:1/1;display:block;margin:0 auto;
+         border-radius:10px;background:#0d1117}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:10px;
+          font-size:11px;color:var(--dim)}
+  .legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+  .controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px;
+            padding-top:12px;border-top:1px solid var(--line)}
+  button,select,input{background:#0f1622;color:var(--txt);border:1px solid var(--line);
+                      border-radius:9px;padding:7px 11px;font:inherit;font-size:13px}
+  button{cursor:pointer}
+  button:hover{border-color:#31435a}
+  button.primary{background:#123527;border-color:#1c4536;color:var(--acc);font-weight:600}
+  button.danger{background:#2a1420;border-color:#4a1f2b;color:var(--red)}
+  label.ctl{display:flex;align-items:center;gap:6px;color:var(--dim);font-size:12px}
+  input#seed{width:88px}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .kpi{background:#0f1622;border:1px solid var(--line);border-radius:10px;padding:8px 9px}
+  .kpi-v{font-size:16px;font-weight:600}
+  .kpi-k{font-size:10px;color:var(--dim);margin-top:2px}
+  .slots{display:flex;gap:8px}
+  .slot{flex:1;text-align:center;padding:8px;border-radius:9px;font-size:12px;
+        border:1px dashed var(--line);color:var(--dim)}
+  .slot.busy{border-style:solid;border-color:#4a3a12;background:#241d0c;color:var(--amber)}
+  .queue{margin-top:8px;font-size:12px;color:var(--dim)}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th{color:var(--dim);font-weight:500;text-align:left;padding:4px 6px;border-bottom:1px solid var(--line)}
+  td{padding:4px 6px;border-bottom:1px solid #172130}
+  .st{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+  .log{max-height:300px;overflow:auto;font-family:ui-monospace,Consolas,monospace;font-size:11.5px}
+  .msg{display:flex;gap:8px;align-items:center;padding:3px 0;border-bottom:1px solid #16202d}
+  .msg .t{color:#5f6d80;width:52px;flex:none;text-align:right}
+  .msg .who{color:var(--dim);width:132px;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .msg .perf{border:1px solid;border-radius:5px;padding:0 5px;font-size:10.5px}
+  .msg .conv{color:#5f6d80;margin-left:auto}
+  .viol-none{color:var(--acc);font-size:12px}
+  .viol{color:var(--red);font-size:12px;font-family:ui-monospace,Consolas,monospace}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>LastMile&nbsp;MAS</h1>
+    <span class="sub">многоагентная координация доставки «последней мили»</span>
+  </div>
+  <div class="badges">
+    <span class="badge" id="badge-mech">—</span>
+    <span class="badge" id="badge-time">t = 0.0</span>
+    <span class="badge" id="badge-state">пауза</span>
+    <span class="badge ok" id="badge-env">ETA: online</span>
+  </div>
+</header>
+
+<main>
+  <section class="card">
+    <div class="card-title"><span>Город</span><span class="hint">▣ хаб · ● курьеры · ◆ заказы</span></div>
+    <canvas id="map" width="640" height="640"></canvas>
+    <div class="legend">
+      <span><i style="background:#6b7a8f"></i>IDLE</span>
+      <span><i style="background:#4da3ff"></i>TO_DEPOT</span>
+      <span><i style="background:#ffb020"></i>WAIT_SLOT</span>
+      <span><i style="background:#b06bff"></i>LOADING</span>
+      <span><i style="background:#29d391"></i>TO_CUSTOMER</span>
+      <span><i style="background:#ff5470"></i>critical</span>
+    </div>
+    <div class="controls">
+      <button class="primary" id="play">▶ Пуск</button>
+      <label class="ctl">скорость
+        <select id="speed">
+          <option>1</option><option>2</option><option>4</option>
+          <option selected>8</option><option>16</option><option>32</option><option>64</option>
+        </select>×
+      </label>
+      <label class="ctl">механизм
+        <select id="mech"><option value="cnp">Contract Net</option><option value="central">Central</option></select>
+      </label>
+      <label class="ctl">seed <input id="seed" type="number" value="42"></label>
+      <button id="restart">⟳ Заново</button>
+      <button id="env">ETA-сервис: вкл</button>
+    </div>
+  </section>
+
+  <aside>
+    <section class="card">
+      <div class="card-title"><span>Показатели</span><span class="hint" id="progress"></span></div>
+      <div class="kpis" id="kpis"></div>
+    </section>
+    <section class="card">
+      <div class="card-title">Док хаба — дефицитный ресурс</div>
+      <div id="dock"></div>
+    </section>
+    <section class="card">
+      <div class="card-title">Курьеры</div>
+      <table><thead><tr><th>агент</th><th>состояние</th><th>заказ</th><th>дост.</th><th>прибыль</th><th>реп.</th></tr></thead>
+      <tbody id="couriers"></tbody></table>
+    </section>
+    <section class="card">
+      <div class="card-title"><span>Лог сообщений</span><span class="hint" id="msgcount"></span></div>
+      <div class="log" id="log"></div>
+    </section>
+    <section class="card">
+      <div class="card-title">Аудит инвариантов (Monitor)</div>
+      <div id="viol"></div>
+    </section>
+  </aside>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const STATUS = {IDLE:'#6b7a8f', TO_DEPOT:'#4da3ff', WAIT_SLOT:'#ffb020',
+                LOADING:'#b06bff', TO_CUSTOMER:'#29d391'};
+const PRIO = {critical:'#ff5470', normal:'#4da3ff', low:'#8a94a6'};
+const PERF = {CFP:'#ffb020', PROPOSE:'#4da3ff', REFUSE:'#8a94a6',
+              'ACCEPT-PROPOSAL':'#29d391', 'REJECT-PROPOSAL':'#6b7a8f',
+              REQUEST:'#b06bff', AGREE:'#29d391', INFORM:'#5f6d80',
+              'QUERY-REF':'#5f6d80', 'INFORM-REF':'#5f6d80',
+              FAILURE:'#ff5470', CANCEL:'#ff5470', CONFIRM:'#29d391'};
+let S = null, polling = false;
+
+const short = (x) => x.replace('courier-', 'K').replace('@courier', 'ВСЕМ K');
+
+async function poll(){
+  if (polling) return;
+  polling = true;
+  try{
+    const r = await fetch('/api/state');
+    S = await r.json();
+    render(S);
+  }catch(e){ console.error(e); }
+  finally{ polling = false; }
+}
+
+async function cmd(action, extra){
+  const body = Object.assign({action: action}, extra || {});
+  await fetch('/api/command', {method:'POST',
+    headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
+  poll();
+}
+
+function render(s){
+  $('badge-mech').textContent = s.mechanism === 'cnp' ? 'Contract Net' : 'Central';
+  $('badge-time').textContent = 't = ' + s.now.toFixed(1) + ' с';
+  const st = $('badge-state');
+  st.textContent = s.finished ? 'завершено' : (s.playing ? 'идёт' : 'пауза');
+  st.className = 'badge ' + (s.finished ? 'ok' : (s.playing ? 'run' : ''));
+  const env = $('badge-env');
+  env.textContent = 'ETA: ' + (s.env_up ? 'online' : 'offline');
+  env.className = 'badge ' + (s.env_up ? 'ok' : 'bad');
+  $('play').textContent = s.playing ? '⏸ Пауза' : '▶ Пуск';
+  $('env').textContent = 'ETA-сервис: ' + (s.env_up ? 'вкл' : 'выкл');
+  $('env').className = s.env_up ? '' : 'danger';
+  if (document.activeElement !== $('mech')) $('mech').value = s.mechanism;
+  if (document.activeElement !== $('speed')) $('speed').value = String(s.speed);
+
+  const k = s.kpi;
+  $('progress').textContent = k.delivered + ' / ' + s.cfg.n_orders + ' заказов';
+  const items = [
+    ['доставлено', k.delivered],
+    ['в срок', k.on_time_rate === null ? '—' : (k.on_time_rate * 100).toFixed(1) + '%'],
+    ['ср. просрочка', k.avg_tardiness],
+    ['макс. просрочка', k.max_tardiness],
+    ['пробег', k.total_distance],
+    ['сообщений', k.messages],
+    ['координация, с', k.avg_coordination_time === null ? '—' : k.avg_coordination_time],
+    ['справедл. Jain', k.fairness_jain]
+  ];
+  $('kpis').innerHTML = items.map(function(it){
+    return '<div class="kpi"><div class="kpi-v">' + it[1] + '</div><div class="kpi-k">' + it[0] + '</div></div>';
+  }).join('');
+
+  const d = s.dock;
+  let slots = '';
+  for (let i = 0; i < d.slots; i++){
+    const who = d.busy[i];
+    slots += '<div class="slot ' + (who ? 'busy' : 'free') + '">' +
+             (who ? short(who) : 'свободен') + '</div>';
+  }
+  $('dock').innerHTML = '<div class="slots">' + slots + '</div><div class="queue">очередь: ' +
+    (d.queue.length ? d.queue.map(short).join(' → ') : 'пуста') + '</div>';
+
+  $('couriers').innerHTML = s.couriers.map(function(c){
+    const col = STATUS[c.status] || '#6b7a8f';
+    return '<tr><td>' + short(c.id) + '</td>' +
+      '<td><span class="st" style="background:' + col + '"></span>' + c.status + '</td>' +
+      '<td>' + (c.order || '—') + '</td><td>' + c.delivered + '</td>' +
+      '<td>' + c.profit + '</td><td>' + c.reputation + '</td></tr>';
+  }).join('');
+
+  $('msgcount').textContent = 'всего ' + k.messages;
+  $('log').innerHTML = s.messages.slice(-45).reverse().map(function(m){
+    const col = PERF[m.performative] || '#5f6d80';
+    return '<div class="msg"><span class="t">' + m.ts.toFixed(1) + '</span>' +
+      '<span class="who">' + short(m.sender) + ' → ' + short(m.receiver) + '</span>' +
+      '<span class="perf" style="color:' + col + ';border-color:' + col + '55">' + m.performative + '</span>' +
+      '<span class="conv">' + m.conv + '</span></div>';
+  }).join('');
+
+  $('viol').innerHTML = s.violations.length
+    ? s.violations.map(function(v){
+        return '<div class="viol">t=' + v.t + ' [' + v.invariant + '] ' + v.detail + '</div>';
+      }).join('')
+    : '<div class="viol-none">нарушений нет — инварианты I2 (слоты) и I3 (единственный исполнитель) соблюдены</div>';
+
+  draw(s);
+}
+
+function draw(s){
+  const cv = $('map'), ctx = cv.getContext('2d');
+  const size = 640, dpr = window.devicePixelRatio || 1;
+  if (cv.width !== Math.round(size * dpr)){
+    cv.width = Math.round(size * dpr); cv.height = Math.round(size * dpr);
+  }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = '#0d1117'; ctx.fillRect(0, 0, size, size);
+
+  const g = s.cfg.grid, cell = size / (g + 1);
+  const P = (p) => [(p[0] + 1) * cell, (p[1] + 1) * cell];
+
+  ctx.strokeStyle = 'rgba(255,255,255,0.045)'; ctx.lineWidth = 1;
+  for (let i = 0; i <= g; i++){
+    const v = (i + 0.5) * cell;
+    ctx.beginPath(); ctx.moveTo(v, 0.5 * cell); ctx.lineTo(v, size - 0.5 * cell); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0.5 * cell, v); ctx.lineTo(size - 0.5 * cell, v); ctx.stroke();
+  }
+
+  const dest = {};
+  s.orders.forEach(function(o){ dest[o.oid] = o; });
+  const pulse = 0.5 + 0.5 * Math.sin(Date.now() / 260);
+
+  s.orders.forEach(function(o){
+    const p = P(o.dest), col = PRIO[o.priority] || '#8a94a6';
+    if (o.state === 'ANNOUNCED'){
+      ctx.beginPath(); ctx.arc(p[0], p[1], 9 + 5 * pulse, 0, 6.284);
+      ctx.strokeStyle = col + '66'; ctx.lineWidth = 2; ctx.stroke();
+    }
+    ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(Math.PI / 4);
+    ctx.fillStyle = col; ctx.globalAlpha = o.state === 'NEW' ? 0.45 : 0.95;
+    ctx.fillRect(-4, -4, 8, 8); ctx.restore();
+  });
+
+  const dep = P(s.cfg.depot);
+  ctx.fillStyle = '#1b2635'; ctx.strokeStyle = '#3a4b63'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.rect(dep[0] - 15, dep[1] - 15, 30, 30); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#dfe7f1'; ctx.font = 'bold 10px system-ui'; ctx.textAlign = 'center';
+  ctx.fillText('HUB', dep[0], dep[1] + 3.5);
+  ctx.fillStyle = '#8b98ab'; ctx.font = '10px system-ui';
+  ctx.fillText('док ' + s.dock.busy.length + '/' + s.dock.slots, dep[0], dep[1] + 28);
+
+  s.couriers.forEach(function(c){
+    const p = P(c.pos), col = STATUS[c.status] || '#6b7a8f';
+    if (c.order && dest[c.order]){
+      const q = P(dest[c.order].dest);
+      ctx.beginPath(); ctx.setLineDash([4, 4]); ctx.strokeStyle = col + '55';
+      ctx.lineWidth = 1.5; ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    if (c.status === 'LOADING' || c.status === 'WAIT_SLOT'){
+      ctx.beginPath(); ctx.arc(p[0], p[1], 11 + 3 * pulse, 0, 6.284);
+      ctx.strokeStyle = col + '55'; ctx.lineWidth = 2; ctx.stroke();
+    }
+    ctx.beginPath(); ctx.arc(p[0], p[1], 7, 0, 6.284);
+    ctx.fillStyle = col; ctx.fill();
+    ctx.strokeStyle = '#0d1117'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#c7d3e2'; ctx.font = '10px system-ui'; ctx.textAlign = 'center';
+    ctx.fillText(short(c.id), p[0], p[1] - 11);
+  });
+}
+
+$('play').onclick = () => cmd(S && S.playing ? 'pause' : 'play');
+$('restart').onclick = () => cmd('restart', {seed: Number($('seed').value) || 42,
+                                             mechanism: $('mech').value});
+$('mech').onchange = () => cmd('mechanism', {value: $('mech').value});
+$('speed').onchange = () => cmd('speed', {value: Number($('speed').value)});
+$('env').onclick = () => cmd('env', {value: !(S && S.env_up)});
+
+poll();
+setInterval(poll, 250);
+</script>
+</body>
+</html>
