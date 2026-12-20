@@ -26,7 +26,9 @@ class ClientAgent(Agent):
         pr = rng.choices(["critical", "normal", "low"], weights=[15, 60, 25])[0]
         dist = manhattan(cfg.depot, dest)
         released = self.e.now
-        deadline = released + cfg.load_time + 2.2 * dist + rng.uniform(120, 360)
+        # ЛР3: дедлайн параметризован (дефолты 2.2 / 120..360 воспроизводят ЛР2)
+        deadline = (released + cfg.load_time + cfg.deadline_k * dist
+                    + rng.uniform(*cfg.deadline_slack))
         reward = round((8 + 1.3 * dist) * (1.8 if pr == "critical" else 1.0), 1)
         order = {"oid": f"o{self.sent + 1:03d}", "dest": dest,
                  "released": round(released, 1), "deadline": round(deadline, 1),

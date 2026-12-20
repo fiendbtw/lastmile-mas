@@ -1,22 +1,31 @@
-"""Диспетчер-фасилитатор: реестр заказов + четыре сменных механизма (ЛР2).
+"""Диспетчер-фасилитатор: реестр заказов + четыре сменных механизма (ЛР2)
+и защита от голодания «непопулярных» заказов (ЛР3).
 
-Факторный дизайн по источнику информации и горизонту решения:
-  central — жадное назначение по убеждениям (beliefs), по одному заказу (ЛР1);
-  cnp     — параллельный Contract Net: заявки раскрывают приватное состояние (ЛР1);
-  ssi     — последовательный однолотовый аукцион (sequential single-item):
-            новый CFP только после закрытия предыдущего аукциона (ЛР2);
-  batch   — пакетная диспетчеризация: окно накопления Δ, затем точное решение
-            задачи о назначениях (венгерский алгоритм, mas/allocation.py)
-            по матрице стоимостей из beliefs + учёт собственных обязательств (ЛР2).
+Механизмы распределения (ЛР2):
+  central — жадное назначение по убеждениям (beliefs), по одному заказу;
+  cnp     — параллельный Contract Net;
+  ssi     — последовательный однолотовый аукцион;
+  batch   — окно накопления Δ + точное назначение (венгерский алгоритм).
 
-Диспетчер НЕ знает истинного состояния курьеров — только их сообщения
-(убеждения могут устаревать; гонки разрешаются через FAILURE/REFUSE).
+ЛР3: эгоисты отказываются от невыгодных заказов («снятие сливок»). Без защиты
+заказ вечно переадресуется одному и тому же ближайшему эгоисту (livelock).
+Введены два явных правила (включаются starve_guard при selfish_model="lr3"):
+  1) персональный отвод: отказавшийся курьер исключается из кандидатов по этому
+     заказу на refuse_cooldown секунд (в batch — запретительная стоимость пары);
+  2) эскалация вознаграждения (surge) по двум независимым триггерам:
+     а) refuse_round отказов по заказу; б) surge_after секунд ожидания в NEW.
+     Надбавка растёт до subsidy_max, круг отводов обнуляется.
+В режиме ЛР1/ЛР2 отказов «unprofitable» не возникает и защита неактивна,
+поэтому поведение и трафик совпадают с ЛР2 бит-в-бит.
+
+Диспетчер НЕ знает истинного состояния курьеров — только их сообщения.
 """
 from ..core import Agent
 from ..world import manhattan, PRIORITY_RANK
 from ..allocation import solve_assignment
 
 MECHANISMS = ("central", "cnp", "ssi", "batch")
+BIG = 1e6
 
 
 class DispatcherAgent(Agent):
@@ -33,16 +42,21 @@ class DispatcherAgent(Agent):
         self.tardiness = []
         self.delivered = 0
         # телеметрия ЛР2
-        self.assign_delays = []  # released -> первое назначение (все механизмы)
+        self.assign_delays = []
         self._first_award = {}
-        self.belief_ages = []    # возраст убеждения в момент назначения (central/batch)
+        self.belief_ages = []
         self.requeues = 0
         self._batch_timer = False
+        # ЛР3: защита от голодания
+        self.refused = {}       # oid -> {cid: момент отказа «невыгодно»}
+        self.subsidies = 0.0    # суммарная надбавка (surge)
+        self.n_subsidized = 0   # доставлено заказов с надбавкой
+        self.escalations = 0
 
     # ---------- реестр ----------
     def _register(self, order):
         o = dict(order)
-        o.update(state="NEW", assigned=None)
+        o.update(state="NEW", assigned=None, bonus=0.0, n_refuse=0, last_surge=self.e.now)
         self.orders[o["oid"]] = o
         self.pending.append(o["oid"])
         self.after(0.0, self._pump)
@@ -54,8 +68,55 @@ class DispatcherAgent(Agent):
 
     @staticmethod
     def _payload(o):
-        return {k: o[k] for k in
-                ("oid", "dest", "released", "deadline", "priority", "reward", "penalty")}
+        p = {k: o[k] for k in
+             ("oid", "dest", "released", "deadline", "priority", "reward", "penalty")}
+        if o.get("bonus"):
+            p["reward"] = round(p["reward"] + o["bonus"], 1)   # ЛР3: надбавка за непопулярность
+        return p
+
+    # ---------- ЛР3: отвод отказавшихся и эскалация вознаграждения ----------
+    def _guard(self):
+        return self.cfg.starve_guard and self.cfg.selfish_model == "lr3"
+
+    def _eligible(self, oid, cid):
+        if not self._guard():
+            return True
+        t = self.refused.get(oid, {}).get(cid)
+        return t is None or (self.e.now - t) >= self.cfg.refuse_cooldown
+
+    def _note_refusal(self, oid, cid):
+        if not self._guard() or oid not in self.orders:
+            return
+        o = self.orders[oid]
+        self.refused.setdefault(oid, {})[cid] = self.e.now
+        o["n_refuse"] = o.get("n_refuse", 0) + 1
+        if (len(self.refused[oid]) >= self.cfg.n_couriers
+                or o["n_refuse"] >= self.cfg.refuse_round):
+            self._escalate(oid)
+
+    def _escalate(self, oid):
+        """Надбавка за непопулярность: заказ, который никто не берёт, дорожает."""
+        o = self.orders.get(oid)
+        if o is None or o["state"] not in ("NEW", "ANNOUNCED", "OFFERED"):
+            return
+        o["last_surge"] = self.e.now
+        if o.get("bonus", 0.0) >= self.cfg.subsidy_max:
+            return
+        o["bonus"] = round(o.get("bonus", 0.0) + self.cfg.subsidy_step, 1)
+        o["n_refuse"] = 0
+        self.subsidies = round(self.subsidies + self.cfg.subsidy_step, 1)
+        self.escalations += 1
+        self.refused.pop(oid, None)
+
+    def _surge_sweep(self):
+        """Второй триггер: долгое ожидание в NEW само по себе повышает ставку."""
+        for oid in list(self.pending):
+            o = self.orders.get(oid)
+            if o is None or o["state"] != "NEW":
+                continue
+            t0 = max(o["released"], o.get("last_surge", o["released"]))
+            if self.e.now - t0 >= self.cfg.surge_after:
+                self._escalate(oid)
 
     def _mark_award(self, o, cid):
         """Телеметрия: задержка первого назначения и возраст убеждения."""
@@ -68,7 +129,8 @@ class DispatcherAgent(Agent):
 
     # ---------- механизм 1: централизованная жадная диспетчеризация (ЛР1) ----------
     def _try_central(self, o):
-        cands = [cid for cid, b in self.beliefs.items() if b["status"] == "IDLE"]
+        cands = [cid for cid, b in self.beliefs.items()
+                 if b["status"] == "IDLE" and self._eligible(o["oid"], cid)]
         if not cands:
             return
 
@@ -98,7 +160,7 @@ class DispatcherAgent(Agent):
     def _close(self, oid):
         a = self.auctions.pop(oid, None)
         if a is None:
-            return  # аукцион уже закрыт досрочно (все ответили)
+            return
         o = self.orders[oid]
         if a["bids"]:
             cid = min(a["bids"], key=lambda c: (a["bids"][c], c))
@@ -113,7 +175,7 @@ class DispatcherAgent(Agent):
                     self.send(other, "REJECT-PROPOSAL", {"oid": oid},
                               protocol="cnp", conv=oid)
             if self.mechanism == "ssi":
-                self.after(0.0, self._pump)   # сразу запускаем следующий лот
+                self.after(0.0, self._pump)
         else:
             o["state"] = "NEW"
             o["assigned"] = None
@@ -125,8 +187,6 @@ class DispatcherAgent(Agent):
         self._batch_timer = False
         if self.mechanism != "batch" or not self.pending:
             return
-        # учёт собственных обязательств: не назначаем курьера, за которым уже
-        # числится активный заказ (защита от устаревших IDLE-убеждений)
         occupied = {o["assigned"] for o in self.orders.values()
                     if o["state"] in ("OFFERED", "ASSIGNED", "PICKED") and o["assigned"]}
         idle = sorted(cid for cid, b in self.beliefs.items()
@@ -136,8 +196,12 @@ class DispatcherAgent(Agent):
             return
         cost = [[(manhattan(self.beliefs[cid]["pos"], self.cfg.depot)
                   + manhattan(self.cfg.depot, self.orders[oid]["dest"]))
-                 / self.beliefs[cid]["speed"] for oid in jobs] for cid in idle]
-        for i, j in solve_assignment(cost):      # точное min-cost matching
+                 / self.beliefs[cid]["speed"]
+                 if self._eligible(oid, cid) else BIG      # ЛР3: отвод отказавшегося
+                 for oid in jobs] for cid in idle]
+        for i, j in solve_assignment(cost):
+            if cost[i][j] >= BIG:
+                continue                                   # пара запрещена — заказ ждёт
             cid, oid = idle[i], jobs[j]
             o = self.orders[oid]
             o["state"] = "OFFERED"
@@ -147,16 +211,18 @@ class DispatcherAgent(Agent):
             self.send(cid, "REQUEST", {"action": "assign", "order": self._payload(o)},
                       protocol="assign", conv=oid)
         if self.pending:
-            self.after(0.0, self._pump)          # новое окно для остатка пакета
+            self.after(0.0, self._pump)
 
     def _pump(self):
+        if self._guard():
+            self._surge_sweep()
         if self.mechanism == "batch":
             if self.pending and not self._batch_timer:
                 self._batch_timer = True
                 self.after(self.cfg.batch_window, self._batch_tick)
             return
         if self.mechanism == "ssi" and self.auctions:
-            return                               # не более одного открытого лота
+            return
         for oid in self._sorted_pending():
             o = self.orders[oid]
             if self.mechanism == "central":
@@ -184,6 +250,9 @@ class DispatcherAgent(Agent):
         late = max(0.0, msg.ts - o["deadline"])
         self.tardiness.append(late)
         self.delivered += 1
+        if o.get("bonus"):
+            self.n_subsidized += 1
+        self.refused.pop(o["oid"], None)
         self.send("client", "CONFIRM",
                   {"oid": o["oid"], "at": msg.ts, "tardiness": round(late, 1)},
                   protocol="intake", conv=o["oid"])
@@ -195,6 +264,10 @@ class DispatcherAgent(Agent):
     # ---------- входящие ----------
     def handle(self, msg):
         p, c = msg.performative, msg.content
+
+        # ЛР3: фиксируем отказ «невыгодно» (отвод + эскалация)
+        if p == "REFUSE" and c.get("reason") == "unprofitable":
+            self._note_refusal(c.get("oid"), msg.sender)
 
         if p == "REQUEST" and "order" in c:
             self._register(c["order"])

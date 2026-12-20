@@ -1,4 +1,4 @@
-"""Сборка МАС, метрики, снапшоты для UI и Runner (ЛР1 + метрики ЛР2)."""
+"""Сборка МАС, метрики, снапшоты для UI и Runner (ЛР1 + метрики ЛР2 + биржа ЛР3)."""
 from __future__ import annotations
 
 import time
@@ -18,7 +18,7 @@ class Simulation:
         self.env = EnvAgent("env", e, cfg); e.register(self.env)
         self.monitor = MonitorAgent("monitor", e, cfg); e.register(self.monitor)
         e.taps.append(self.monitor.audit)
-        self.trust = TrustAgent("trust", e); e.register(self.trust)
+        self.trust = TrustAgent("trust", e, cfg); e.register(self.trust)
         self.dispatcher = DispatcherAgent("dispatcher", e, cfg); e.register(self.dispatcher)
         self.dock = DockAgent("dock", e, cfg); e.register(self.dock)
         self.client = ClientAgent("client", e, cfg); e.register(self.client)
@@ -29,6 +29,9 @@ class Simulation:
             k = CourierAgent(f"courier-{i + 1}", e, cfg, speed)
             e.register(k, roles=("courier",))
             self.couriers.append(k)
+
+        if cfg.dock_mechanism != "fifo":       # ЛР3: биржа слотов
+            self.dock.init_credits([k.aid for k in self.couriers])
 
     def finished(self) -> bool:
         return (self.client.sent >= self.cfg.n_orders
@@ -89,16 +92,22 @@ class Simulation:
             "cfg": {"grid": self.cfg.grid, "depot": self.cfg.depot,
                     "n_orders": self.cfg.n_orders, "dock_slots": self.cfg.dock_slots},
             "mechanism": d.mechanism,
+            "dock_mechanism": self.cfg.dock_mechanism,
             "finished": self.finished(),
             "couriers": [{"id": k.aid, "pos": k.pos_at(e.now), "status": k.status,
                           "order": k.order["oid"] if k.order else None,
                           "profit": round(k.profit, 1), "delivered": k.n_delivered,
+                          "credits": round(k.credits, 1),
+                          "selfish": k.selfish,
                           "reputation": round(d.reputation.get(k.aid, 0.5), 2)}
                          for k in self.couriers],
             "orders": orders,
             "dock": {"slots": self.cfg.dock_slots,
                      "busy": list(self.dock.busy),
-                     "queue": [q[0] for q in self.dock.queue]},
+                     "queue": [q["cid"] for q in self.dock.queue],
+                     "neg": self.dock.neg,
+                     "deals": self.dock.deals,
+                     "sanctions": self.dock.sanctions},
             "kpi": self.metrics(),
             "messages": list(e.recent)[-80:],
             "violations": self.monitor.violations[-10:],
@@ -144,7 +153,8 @@ class Runner:
         elif action == "restart":
             self.cfg = replace(self.cfg,
                                seed=int(kw.get("seed", self.cfg.seed)),
-                               mechanism=kw.get("mechanism", self.cfg.mechanism))
+                               mechanism=kw.get("mechanism", self.cfg.mechanism),
+                               dock_mechanism=kw.get("dock", self.cfg.dock_mechanism))
             was = self.playing
             self._rebuild()
             self.playing = was
