@@ -1,0 +1,68 @@
+{
+  "fifo@0.5": {
+    "on_time": 0.7767000000000001,
+    "wt_pen": 14392.039999999999,
+    "credits_gini": 0.0925,
+    "profit_gini": 0.33509999999999995
+  },
+  "random@0.5": {
+    "on_time": 0.7649,
+    "wt_pen": 15595.970000000001,
+    "credits_gini": 0.09849999999999999,
+    "profit_gini": 0.3245
+  },
+  "reputation@0.5": {
+    "on_time": 0.7833,
+    "wt_pen": 18145.46,
+    "credits_gini": 0.0977,
+    "profit_gini": 0.35819999999999996
+  },
+  "spread@0.5": {
+    "efficiency_rel": 0.2339382554384714,
+    "gini_abs": 0.0059999999999999915
+  },
+  "fifo@2.0": {
+    "on_time": 0.39580000000000004,
+    "wt_pen": 58902.14,
+    "credits_gini": 0.05009999999999999,
+    "profit_gini": 0.31270000000000003
+  },
+  "random@2.0": {
+    "on_time": 0.4615,
+    "wt_pen": 62933.86,
+    "credits_gini": 0.07030000000000002,
+    "profit_gini": 0.3146
+  },
+  "reputation@2.0": {
+    "on_time": 0.5183,
+    "wt_pen": 68641.36,
+    "credits_gini": 0.040400000000000005,
+    "profit_gini": 0.39339999999999997
+  },
+  "spread@2.0": {
+    "efficiency_rel": 0.15339177317451272,
+    "gini_abs": 0.02990000000000001
+  },
+  "fifo@5.0": {
+    "on_time": 0.0749,
+    "wt_pen": 313142.17000000004,
+    "credits_gini": 0.0,
+    "profit_gini": 0.18309999999999998
+  },
+  "random@5.0": {
+    "on_time": 0.09679999999999998,
+    "wt_pen": 313716.0399999999,
+    "credits_gini": 0.0262,
+    "profit_gini": 0.2141
+  },
+  "reputation@5.0": {
+    "on_time": 0.1242,
+    "wt_pen": 307125.09,
+    "credits_gini": 0.0058000000000000005,
+    "profit_gini": 0.28159999999999996
+  },
+  "spread@5.0": {
+    "efficiency_rel": 0.02117045347598794,
+    "gini_abs": 0.0262
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "mechanism": "batch",
+  "seed": 42,
+  "orders_generated": 60,
+  "delivered": 60,
+  "undelivered": 0,
+  "on_time_rate": 0.983,
+  "avg_tardiness": 0.3,
+  "max_tardiness": 18.7,
+  "total_distance": 1497.0,
+  "makespan": 663.9,
+  "messages": 965,
+  "messages_by_performative": {
+    "INFORM": 665,
+    "REQUEST": 180,
+    "AGREE": 60,
+    "CONFIRM": 60
+  },
+  "avg_coordination_time": null,
+  "fairness_jain": 0.993,
+  "violations": 0,
+  "profits": {
+    "courier-1": 200.4,
+    "courier-2": 204.1,
+    "courier-3": 138.2,
+    "courier-4": 188.6,
+    "courier-5": 180.8,
+    "courier-6": 164.6
+  },
+  "coord_bytes": 210053,
+  "bytes_by_performative": {
+    "INFORM": 141067,
+    "REQUEST": 46481,
+    "AGREE": 9968,
+    "CONFIRM": 12537
+  },
+  "msgs_per_delivered": 16.08,
+  "bytes_per_delivered": 3500.9,
+  "dispatcher_share": 0.813,
+  "races": 0,
+  "requeues": 0,
+  "avg_attempts": 1.0,
+  "avg_cfp_rounds": null,
+  "avg_assign_delay": 20.23,
+  "avg_belief_age": 8.52
+}

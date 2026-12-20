@@ -5,5 +5,13 @@ venv/
 .idea/
 .vscode/
 .DS_Store
-results/*
+
+# Трассы выполнения (JSONL) — большие, не нужны в репо
+results/trace_*.jsonl
+
+# Временные скрипты/данные из корня
+results/_reg.py
+results/_sweep*.py
+
+# Храним пустую структуру
 !results/.gitkeep

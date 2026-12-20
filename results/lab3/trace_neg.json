@@ -1,0 +1,122 @@
+{
+  "nid": "neg1",
+  "holder": "courier-6",
+  "challenger": "courier-1",
+  "price": 7.96,
+  "rounds": 3,
+  "buyer_selfish": true,
+  "seller_selfish": true,
+  "open_frac": 0.1,
+  "margin": 1.4400000000000002,
+  "first_offer": 0.86,
+  "first_ask": 12.17,
+  "buyer_res": 8.6,
+  "seller_res": 5.85,
+  "balance_buyer": 92.04,
+  "balance_seller": 107.96,
+  "latency": 0.5,
+  "rows": [
+    [
+      "13.03",
+      "courier-6 → dock",
+      "REQUEST",
+      "запрос слота: док занят, курьер встаёт в очередь"
+    ],
+    [
+      "14.44",
+      "courier-1 → dock",
+      "REQUEST",
+      "запрос слота: док занят, курьер встаёт в очередь"
+    ],
+    [
+      "14.94",
+      "dock → courier-6",
+      "INFORM(neg_open)",
+      "док открывает торг: роль holder, оппонент courier-1"
+    ],
+    [
+      "14.94",
+      "dock → courier-1",
+      "INFORM(neg_open)",
+      "док открывает торг: роль challenger, оппонент courier-6"
+    ],
+    [
+      "15.44",
+      "courier-1 → courier-6",
+      "PROPOSE-OFFER",
+      "предложение покупателя: 0.86 кр. (раунд 1)"
+    ],
+    [
+      "15.94",
+      "courier-6 → courier-1",
+      "COUNTER-OFFER",
+      "встречная цена продавца: 12.17 кр."
+    ],
+    [
+      "16.44",
+      "courier-1 → courier-6",
+      "PROPOSE-OFFER",
+      "предложение покупателя: 4.72 кр. (раунд 2)"
+    ],
+    [
+      "16.94",
+      "courier-6 → courier-1",
+      "COUNTER-OFFER",
+      "встречная цена продавца: 10.06 кр."
+    ],
+    [
+      "17.44",
+      "courier-1 → courier-6",
+      "PROPOSE-OFFER",
+      "предложение покупателя: 6.66 кр. (раунд 3)"
+    ],
+    [
+      "17.94",
+      "courier-6 → courier-1",
+      "COUNTER-OFFER",
+      "встречная цена продавца: 7.96 кр."
+    ],
+    [
+      "18.44",
+      "courier-1 → courier-6",
+      "ACCEPT-OFFER",
+      "принято по цене 7.96 кр."
+    ],
+    [
+      "18.94",
+      "courier-6 → dock",
+      "INFORM(neg_deal)",
+      "продавец оформляет сделку: 7.96 кр., раундов 3"
+    ],
+    [
+      "19.44",
+      "dock → courier-1",
+      "INFORM(transfer)",
+      "перевод 7.96 кр. courier-1→courier-6; баланс 92.04"
+    ],
+    [
+      "19.44",
+      "dock → courier-6",
+      "INFORM(transfer)",
+      "перевод 7.96 кр. courier-1→courier-6; баланс 107.96"
+    ],
+    [
+      "19.44",
+      "dock → courier-6",
+      "INFORM(neg_close)",
+      "закрытие торга: deal"
+    ],
+    [
+      "19.44",
+      "dock → courier-1",
+      "INFORM(neg_close)",
+      "закрытие торга: deal"
+    ],
+    [
+      "23.50",
+      "dock → courier-1",
+      "INFORM(granted)",
+      "слот выдан новому первому в очереди (обмен состоялся)"
+    ]
+  ]
+}
