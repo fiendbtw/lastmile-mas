@@ -33,10 +33,11 @@ graph LR
   D -->|CONFIRM| C
   K -->|QUERY-REF eta| E[EnvAgent]
   E -->|INFORM-REF| K
-  K -.->|PROPOSE/COUNTER/ACCEPT-OFFER| K
+  K -.->|PROPOSE / COUNTER / ACCEPT-OFFER| K
   K -->|reserve / release| R[DockAgent]
   R -->|granted / revoked| K
-  R <-->|INFORM(reputation)| T[TrustAgent]
+  T[TrustAgent] -->|INFORM reputation| R
+  R -->|INFORM incident| T
   D -->|outcome| T
   T -->|reputation| D
   K -.->|tap: все сообщения| M[MonitorAgent]
