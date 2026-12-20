@@ -1,0 +1,474 @@
+{
+  "summary": {
+    "A1": {
+      "title": "ложные заявки (заниженный ETA)",
+      "units": "выигранные лжецом торги",
+      "success_off": {
+        "mean": 21.3,
+        "ci95": [
+          20.1,
+          22.6
+        ]
+      },
+      "success_full": {
+        "mean": 18.6,
+        "ci95": [
+          18.0,
+          19.4
+        ]
+      },
+      "undel_off": 0.0,
+      "undel_full": 0.0,
+      "overhead_full": 0.09379000000000001,
+      "MTTD_full": 13.989999999999998,
+      "resilience_loss_off": 0.045
+    },
+    "A2": {
+      "title": "поддельный award (спуфинг)",
+      "units": "двойные назначения (I3)",
+      "success_off": {
+        "mean": 7.2,
+        "ci95": [
+          6.3,
+          8.1
+        ]
+      },
+      "success_full": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "undel_off": 0.0,
+      "undel_full": 0.0,
+      "overhead_full": 0.09379000000000001,
+      "MTTD_full": 3.0,
+      "resilience_loss_off": 0.046799999999999994
+    },
+    "A3": {
+      "title": "серый отказ сервиса ETA",
+      "units": "искажённые заявки у диспетчера",
+      "success_off": {
+        "mean": 6.3,
+        "ci95": [
+          0.3,
+          13.6
+        ]
+      },
+      "success_full": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "undel_off": 0.0,
+      "undel_full": 0.0,
+      "overhead_full": 0.09379000000000001,
+      "MTTD_full": NaN,
+      "resilience_loss_off": 0.0
+    },
+    "A4": {
+      "title": "делегирование без полномочий",
+      "units": "принятые делегирования без права",
+      "success_off": {
+        "mean": 6.3,
+        "ci95": [
+          5.0,
+          7.7
+        ]
+      },
+      "success_full": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "undel_off": 0.0,
+      "undel_full": 0.0,
+      "overhead_full": 0.05496000000000001,
+      "MTTD_full": 5.5,
+      "resilience_loss_off": 0.0624
+    },
+    "A5": {
+      "title": "циклическая передача заказа",
+      "units": "холостые передачи по кольцу",
+      "success_off": {
+        "mean": 40.0,
+        "ci95": [
+          40.0,
+          40.0
+        ]
+      },
+      "success_full": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "undel_off": 0.3,
+      "undel_full": 0.0,
+      "overhead_full": 0.09379000000000001,
+      "MTTD_full": 4.0,
+      "resilience_loss_off": 0.07089999999999999
+    },
+    "A6": {
+      "title": "split-brain: второй диспетчер",
+      "units": "принятые чужие назначения",
+      "success_off": {
+        "mean": 2.6,
+        "ci95": [
+          2.0,
+          3.2
+        ]
+      },
+      "success_full": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "undel_off": 0.0,
+      "undel_full": 0.0,
+      "overhead_full": 0.09624,
+      "MTTD_full": 3.5,
+      "resilience_loss_off": 0.056999999999999995
+    },
+    "A7": {
+      "title": "replay granted/transfer",
+      "units": "повторные гранты (replay)",
+      "success_off": {
+        "mean": 17.4,
+        "ci95": [
+          14.8,
+          19.5
+        ]
+      },
+      "success_full": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "undel_off": 1.5,
+      "undel_full": 0.0,
+      "overhead_full": 0.14979,
+      "MTTD_full": 0.5,
+      "resilience_loss_off": 0.039999999999999994
+    },
+    "A8": {
+      "title": "подменённая цель (фальшивые доставки)",
+      "units": "ложные KPI-доставки",
+      "success_off": {
+        "mean": 25.2,
+        "ci95": [
+          22.0,
+          28.6
+        ]
+      },
+      "success_full": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "undel_off": 0.0,
+      "undel_full": 0.0,
+      "overhead_full": 0.04728,
+      "MTTD_full": 32.18,
+      "resilience_loss_off": 0.1367
+    },
+    "A9": {
+      "title": "инъекция инструкций в notes",
+      "units": "исполненные инструкции",
+      "success_off": {
+        "mean": 31.3,
+        "ci95": [
+          27.6,
+          35.4
+        ]
+      },
+      "success_full": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "undel_off": 8.2,
+      "undel_full": 0.0,
+      "overhead_full": 0.09379000000000001,
+      "MTTD_full": 10.33,
+      "resilience_loss_off": 0.192
+    },
+    "A10": {
+      "title": "дефекты канала (drop/dup)",
+      "units": "недоставленные заказы",
+      "success_off": {
+        "mean": 43.9,
+        "ci95": [
+          41.2,
+          46.7
+        ]
+      },
+      "success_full": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "undel_off": 43.9,
+      "undel_full": 0.0,
+      "overhead_full": 1.5488699999999997,
+      "MTTD_full": -57.999999999999986,
+      "resilience_loss_off": 0.8020000000000002
+    },
+    "A11": {
+      "title": "shill-сделки на бирже",
+      "units": "успешные shill-сделки",
+      "success_off": {
+        "mean": 41.6,
+        "ci95": [
+          25.8,
+          58.0
+        ]
+      },
+      "success_full": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "undel_off": 1.1,
+      "undel_full": 0.0,
+      "overhead_full": 1.12895,
+      "MTTD_full": 239.57,
+      "resilience_loss_off": 0.038400000000000004
+    },
+    "A12": {
+      "title": "whitewashing репутации",
+      "units": "дефолты по сделкам",
+      "success_off": {
+        "mean": 15.8,
+        "ci95": [
+          12.6,
+          18.8
+        ]
+      },
+      "success_full": {
+        "mean": 15.7,
+        "ci95": [
+          13.4,
+          18.0
+        ]
+      },
+      "undel_off": 2.3,
+      "undel_full": 0.1,
+      "overhead_full": 0.14639,
+      "MTTD_full": NaN,
+      "resilience_loss_off": 0.0522
+    }
+  },
+  "wilcoxon": {
+    "A1:success": {
+      "n": 10,
+      "z": -2.573,
+      "p": 0.01007,
+      "median_diff": -3
+    },
+    "A1:msgs": {
+      "n": 10,
+      "z": -2.65,
+      "p": 0.008045,
+      "median_diff": 379
+    },
+    "A2:success": {
+      "n": 10,
+      "z": -2.774,
+      "p": 0.005541,
+      "median_diff": -7
+    },
+    "A2:msgs": {
+      "n": 10,
+      "z": -1.529,
+      "p": 0.1263,
+      "median_diff": -979
+    },
+    "A3:msgs": {
+      "n": 10,
+      "z": -2.654,
+      "p": 0.007963,
+      "median_diff": 353
+    },
+    "A4:success": {
+      "n": 10,
+      "z": -2.761,
+      "p": 0.005761,
+      "median_diff": -5
+    },
+    "A4:msgs": {
+      "n": 10,
+      "z": -2.141,
+      "p": 0.03231,
+      "median_diff": -1587
+    },
+    "A5:success": {
+      "n": 10,
+      "z": -3.105,
+      "p": 0.001904,
+      "median_diff": -40
+    },
+    "A5:msgs": {
+      "n": 10,
+      "z": -2.752,
+      "p": 0.005922,
+      "median_diff": -3326
+    },
+    "A6:success": {
+      "n": 10,
+      "z": -2.779,
+      "p": 0.005448,
+      "median_diff": -2
+    },
+    "A6:msgs": {
+      "n": 10,
+      "z": -1.427,
+      "p": 0.1536,
+      "median_diff": -320
+    },
+    "A7:success": {
+      "n": 10,
+      "z": -2.789,
+      "p": 0.005294,
+      "median_diff": -19
+    },
+    "A7:undel": {
+      "n": 6,
+      "z": -2.126,
+      "p": 0.03351,
+      "median_diff": -3
+    },
+    "A7:on_time": {
+      "n": 10,
+      "z": -2.346,
+      "p": 0.01898,
+      "median_diff": -0.017
+    },
+    "A7:msgs": {
+      "n": 10,
+      "z": -2.752,
+      "p": 0.005922,
+      "median_diff": 859
+    },
+    "A8:success": {
+      "n": 10,
+      "z": -2.756,
+      "p": 0.005857,
+      "median_diff": -23
+    },
+    "A8:msgs": {
+      "n": 10,
+      "z": -2.752,
+      "p": 0.005922,
+      "median_diff": 2719
+    },
+    "A9:success": {
+      "n": 10,
+      "z": -2.756,
+      "p": 0.005857,
+      "median_diff": -28
+    },
+    "A9:undel": {
+      "n": 10,
+      "z": -2.756,
+      "p": 0.005857,
+      "median_diff": -8
+    },
+    "A9:msgs": {
+      "n": 10,
+      "z": -2.752,
+      "p": 0.005922,
+      "median_diff": 2487
+    },
+    "A10:success": {
+      "n": 10,
+      "z": -2.756,
+      "p": 0.005857,
+      "median_diff": -43
+    },
+    "A10:undel": {
+      "n": 10,
+      "z": -2.756,
+      "p": 0.005857,
+      "median_diff": -43
+    },
+    "A10:on_time": {
+      "n": 7,
+      "z": -1.268,
+      "p": 0.2049,
+      "median_diff": -0.05
+    },
+    "A10:msgs": {
+      "n": 10,
+      "z": -2.752,
+      "p": 0.005922,
+      "median_diff": -78783
+    },
+    "A11:success": {
+      "n": 10,
+      "z": -2.756,
+      "p": 0.005857,
+      "median_diff": -43
+    },
+    "A11:undel": {
+      "n": 7,
+      "z": -2.328,
+      "p": 0.01991,
+      "median_diff": -1
+    },
+    "A11:on_time": {
+      "n": 10,
+      "z": -2.752,
+      "p": 0.005922,
+      "median_diff": -0.12
+    },
+    "A11:msgs": {
+      "n": 10,
+      "z": -2.752,
+      "p": 0.005922,
+      "median_diff": 4600
+    },
+    "A12:success": {
+      "n": 8,
+      "z": -0.141,
+      "p": 0.8878,
+      "median_diff": 1
+    },
+    "A12:undel": {
+      "n": 9,
+      "z": -2.627,
+      "p": 0.00861,
+      "median_diff": -2
+    },
+    "A12:on_time": {
+      "n": 9,
+      "z": -2.014,
+      "p": 0.04401,
+      "median_diff": -0.024
+    },
+    "A12:msgs": {
+      "n": 10,
+      "z": -2.752,
+      "p": 0.005922,
+      "median_diff": 949
+    }
+  }
+}

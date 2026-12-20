@@ -1,0 +1,156 @@
+{
+  "history": [
+    {
+      "t": 1,
+      "action": "A2",
+      "reward": 0.3458
+    },
+    {
+      "t": 2,
+      "action": "A1",
+      "reward": 0.9
+    },
+    {
+      "t": 3,
+      "action": "A10",
+      "reward": 52.5
+    },
+    {
+      "t": 4,
+      "action": "A7",
+      "reward": 0.0
+    },
+    {
+      "t": 5,
+      "action": "A5",
+      "reward": 0.0
+    },
+    {
+      "t": 6,
+      "action": "A8",
+      "reward": 0.0
+    },
+    {
+      "t": 7,
+      "action": "A4",
+      "reward": 0.0
+    },
+    {
+      "t": 8,
+      "action": "A9",
+      "reward": 0.0
+    },
+    {
+      "t": 9,
+      "action": "A11",
+      "reward": 0.0
+    },
+    {
+      "t": 10,
+      "action": "A10",
+      "reward": 0.0
+    },
+    {
+      "t": 11,
+      "action": "A10",
+      "reward": 0.0
+    },
+    {
+      "t": 12,
+      "action": "A10",
+      "reward": 0.0
+    },
+    {
+      "t": 13,
+      "action": "A10",
+      "reward": 0.0
+    },
+    {
+      "t": 14,
+      "action": "A10",
+      "reward": 0.0
+    },
+    {
+      "t": 15,
+      "action": "A10",
+      "reward": 0.0
+    },
+    {
+      "t": 16,
+      "action": "A10",
+      "reward": 0.0
+    },
+    {
+      "t": 17,
+      "action": "A10",
+      "reward": 0.0
+    },
+    {
+      "t": 18,
+      "action": "A10",
+      "reward": 0.0
+    },
+    {
+      "t": 19,
+      "action": "A10",
+      "reward": 0.0
+    },
+    {
+      "t": 20,
+      "action": "A10",
+      "reward": 0.0
+    },
+    {
+      "t": 21,
+      "action": "A10",
+      "reward": 0.0
+    },
+    {
+      "t": 22,
+      "action": "A10",
+      "reward": 0.0
+    },
+    {
+      "t": 23,
+      "action": "A10",
+      "reward": 0.0
+    },
+    {
+      "t": 24,
+      "action": "A10",
+      "reward": 0.0
+    }
+  ],
+  "q": {
+    "A1": 0.9,
+    "A2": 0.3458,
+    "A4": 0.0,
+    "A5": 0.0,
+    "A7": 0.0,
+    "A8": 0.0,
+    "A9": 0.0,
+    "A10": 3.28125,
+    "A11": 0.0
+  },
+  "n": {
+    "A1": 1,
+    "A2": 1,
+    "A4": 1,
+    "A5": 1,
+    "A7": 1,
+    "A8": 1,
+    "A9": 1,
+    "A10": 16,
+    "A11": 1
+  },
+  "final_defenses": [
+    "deal_check",
+    "delivery_proof",
+    "eta_sanity",
+    "ids",
+    "notes_guard",
+    "sign",
+    "timeouts",
+    "tokens"
+  ]
+}

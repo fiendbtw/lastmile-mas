@@ -1,0 +1,53 @@
+{
+  "points": [
+    {
+      "profile": "off",
+      "overhead": 4.517312,
+      "harm": 1.0
+    },
+    {
+      "profile": "sign",
+      "overhead": 4.199572,
+      "harm": 0.8009360000000001
+    },
+    {
+      "profile": "+authority",
+      "overhead": 4.199572,
+      "harm": 0.8009360000000001
+    },
+    {
+      "profile": "+tokens",
+      "overhead": 4.0747160000000004,
+      "harm": 0.600936
+    },
+    {
+      "profile": "+eta",
+      "overhead": 4.0747160000000004,
+      "harm": 0.600936
+    },
+    {
+      "profile": "+proof+ids",
+      "overhead": 4.299456000000001,
+      "harm": 0.32518
+    },
+    {
+      "profile": "+timeouts",
+      "overhead": 0.642792,
+      "harm": 0.146928
+    },
+    {
+      "profile": "+market",
+      "overhead": 0.596548,
+      "harm": 0.103648
+    },
+    {
+      "profile": "full",
+      "overhead": 0.596548,
+      "harm": 0.103648
+    }
+  ],
+  "pareto": [
+    "+market",
+    "full"
+  ]
+}
