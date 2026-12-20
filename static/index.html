@@ -103,7 +103,7 @@
         </select>×
       </label>
       <label class="ctl">механизм
-        <select id="mech"><option value="cnp">Contract Net</option><option value="central">Central</option></select>
+        <select id="mech"><option value="cnp">Contract Net</option><option value="central">Central</option><option value="ssi">SSI Auction</option><option value="batch">Batch (Hungarian)</option></select>
       </label>
       <label class="ctl">seed <input id="seed" type="number" value="42"></label>
       <button id="restart">⟳ Заново</button>
@@ -169,7 +169,7 @@ async function cmd(action, extra){
 }
 
 function render(s){
-  $('badge-mech').textContent = s.mechanism === 'cnp' ? 'Contract Net' : 'Central';
+  $('badge-mech').textContent = ({cnp:'Contract Net', central:'Central', ssi:'SSI Auction', batch:'Batch (Hungarian)'})[s.mechanism] || s.mechanism;
   $('badge-time').textContent = 't = ' + s.now.toFixed(1) + ' с';
   const st = $('badge-state');
   st.textContent = s.finished ? 'завершено' : (s.playing ? 'идёт' : 'пауза');

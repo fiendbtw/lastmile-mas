@@ -1,4 +1,4 @@
-"""Сборка МАС, метрики, снапшоты для UI и Runner (связь с настенным временем)."""
+"""Сборка МАС, метрики, снапшоты для UI и Runner (ЛР1 + метрики ЛР2)."""
 from __future__ import annotations
 
 import time
@@ -35,7 +35,7 @@ class Simulation:
                 and self.dispatcher.delivered >= self.client.sent)
 
     def metrics(self) -> dict:
-        d = self.dispatcher
+        d, mon = self.dispatcher, self.monitor
         late = d.tardiness
         on_time = sum(1 for x in late if x == 0)
         counts = [k.n_delivered for k in self.couriers]
@@ -52,12 +52,31 @@ class Simulation:
             "total_distance": round(sum(k.distance for k in self.couriers), 1),
             "makespan": round(self.engine.now, 1),
             "messages": self.engine.msg_count,
-            "messages_by_performative": dict(self.monitor.perf_counts),
+            "messages_by_performative": dict(mon.perf_counts),
             "avg_coordination_time": (round(sum(d.coord_times) / len(d.coord_times), 2)
                                       if d.coord_times else None),
             "fairness_jain": round(jain, 3),
-            "violations": len(self.monitor.violations),
+            "violations": len(mon.violations),
             "profits": {k.aid: round(k.profit, 1) for k in self.couriers},
+            # ---- паспорт стоимости координации (ЛР2) ----
+            "coord_bytes": mon.bytes_total,
+            "bytes_by_performative": dict(mon.bytes_by_perf),
+            "msgs_per_delivered": (round(self.engine.msg_count / d.delivered, 2)
+                                   if d.delivered else None),
+            "bytes_per_delivered": (round(mon.bytes_total / d.delivered, 1)
+                                    if d.delivered else None),
+            "dispatcher_share": (round(mon.dispatcher_touched / self.engine.msg_count, 3)
+                                 if self.engine.msg_count else None),
+            "races": mon.races,
+            "requeues": d.requeues,
+            "avg_attempts": (round(sum(mon.attempts.values()) / len(mon.attempts), 3)
+                             if mon.attempts else None),
+            "avg_cfp_rounds": (round(sum(mon.cfp_rounds.values()) / len(mon.cfp_rounds), 3)
+                               if mon.cfp_rounds else None),
+            "avg_assign_delay": (round(sum(d.assign_delays) / len(d.assign_delays), 2)
+                                 if d.assign_delays else None),
+            "avg_belief_age": (round(sum(d.belief_ages) / len(d.belief_ages), 2)
+                               if d.belief_ages else None),
         }
 
     def snapshot(self) -> dict:

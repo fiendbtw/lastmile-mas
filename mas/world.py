@@ -23,7 +23,8 @@ class Config:
     latency: float = 0.5           # задержка доставки сообщений
     bid_timeout: float = 3.0       # окно сбора заявок CNP
     eta_timeout: float = 1.0       # ожидание ответа сервиса ETA (ЛР4)
-    mechanism: str = "cnp"         # "cnp" | "central"
+    mechanism: str = "cnp"         # "central" | "cnp" | "ssi" | "batch" (ЛР2)
+    batch_window: float = 5.0      # ЛР2: окно накопления пакета для batch
     selfish: bool = False          # эгоистичные курьеры (ЛР3)
     cost_per_cell: float = 0.35    # денежная стоимость пути курьера
     grace: float = 15.0            # запас watchdog'а дока

@@ -1,10 +1,22 @@
-"""Диспетчер-фасилитатор: реестр заказов + два сменных механизма распределения.
+"""Диспетчер-фасилитатор: реестр заказов + четыре сменных механизма (ЛР2).
 
-Важно: диспетчер НЕ знает истинного состояния курьеров — только их сообщения
-(убеждения beliefs могут устаревать; гонки разрешаются через FAILURE/REFUSE).
+Факторный дизайн по источнику информации и горизонту решения:
+  central — жадное назначение по убеждениям (beliefs), по одному заказу (ЛР1);
+  cnp     — параллельный Contract Net: заявки раскрывают приватное состояние (ЛР1);
+  ssi     — последовательный однолотовый аукцион (sequential single-item):
+            новый CFP только после закрытия предыдущего аукциона (ЛР2);
+  batch   — пакетная диспетчеризация: окно накопления Δ, затем точное решение
+            задачи о назначениях (венгерский алгоритм, mas/allocation.py)
+            по матрице стоимостей из beliefs + учёт собственных обязательств (ЛР2).
+
+Диспетчер НЕ знает истинного состояния курьеров — только их сообщения
+(убеждения могут устаревать; гонки разрешаются через FAILURE/REFUSE).
 """
 from ..core import Agent
 from ..world import manhattan, PRIORITY_RANK
+from ..allocation import solve_assignment
+
+MECHANISMS = ("central", "cnp", "ssi", "batch")
 
 
 class DispatcherAgent(Agent):
@@ -12,14 +24,20 @@ class DispatcherAgent(Agent):
         super().__init__(aid, engine)
         self.cfg = cfg
         self.mechanism = cfg.mechanism
-        self.orders = {}        # oid -> заказ + state/assigned
-        self.beliefs = {}       # cid -> {status, pos, speed, ts}
-        self.auctions = {}      # oid -> {bids, refused, started}
+        self.orders = {}
+        self.beliefs = {}
+        self.auctions = {}
         self.pending = []
         self.reputation = {}
-        self.coord_times = []   # CNP: время CFP -> award
+        self.coord_times = []   # CNP/SSI: время CFP -> award
         self.tardiness = []
         self.delivered = 0
+        # телеметрия ЛР2
+        self.assign_delays = []  # released -> первое назначение (все механизмы)
+        self._first_award = {}
+        self.belief_ages = []    # возраст убеждения в момент назначения (central/batch)
+        self.requeues = 0
+        self._batch_timer = False
 
     # ---------- реестр ----------
     def _register(self, order):
@@ -39,23 +57,35 @@ class DispatcherAgent(Agent):
         return {k: o[k] for k in
                 ("oid", "dest", "released", "deadline", "priority", "reward", "penalty")}
 
-    # ---------- механизм 1: централизованная жадная диспетчеризация ----------
+    def _mark_award(self, o, cid):
+        """Телеметрия: задержка первого назначения и возраст убеждения."""
+        if o["oid"] not in self._first_award:
+            self._first_award[o["oid"]] = self.e.now
+            self.assign_delays.append(self.e.now - o["released"])
+        b = self.beliefs.get(cid)
+        if b is not None and self.mechanism in ("central", "batch"):
+            self.belief_ages.append(self.e.now - b["ts"])
+
+    # ---------- механизм 1: централизованная жадная диспетчеризация (ЛР1) ----------
     def _try_central(self, o):
         cands = [cid for cid, b in self.beliefs.items() if b["status"] == "IDLE"]
         if not cands:
             return
+
         def cost(cid):
             b = self.beliefs[cid]
             return (manhattan(b["pos"], self.cfg.depot)
                     + manhattan(self.cfg.depot, o["dest"])) / b["speed"]
+
         cid = min(cands, key=lambda c: (cost(c), c))
         o["state"] = "OFFERED"
         o["assigned"] = cid
         self.pending.remove(o["oid"])
+        self._mark_award(o, cid)
         self.send(cid, "REQUEST", {"action": "assign", "order": self._payload(o)},
                   protocol="assign", conv=o["oid"])
 
-    # ---------- механизм 2: Contract Net (FIPA), реализован вручную ----------
+    # ---------- механизмы 2/3: Contract Net (параллельный) и SSI ----------
     def _announce(self, o):
         o["state"] = "ANNOUNCED"
         if o["oid"] in self.pending:
@@ -75,25 +105,66 @@ class DispatcherAgent(Agent):
             o["state"] = "ASSIGNED"
             o["assigned"] = cid
             self.coord_times.append(self.e.now - a["started"])
+            self._mark_award(o, cid)
             self.send(cid, "ACCEPT-PROPOSAL", {"order": self._payload(o)},
                       protocol="cnp", conv=oid)
             for other in a["bids"]:
                 if other != cid:
                     self.send(other, "REJECT-PROPOSAL", {"oid": oid},
                               protocol="cnp", conv=oid)
+            if self.mechanism == "ssi":
+                self.after(0.0, self._pump)   # сразу запускаем следующий лот
         else:
             o["state"] = "NEW"
             o["assigned"] = None
             self.pending.append(oid)
-            self.after(5.0, self._pump)  # повтор; риск голодания — материал ЛР3
+            self.after(5.0, self._pump)
+
+    # ---------- механизм 4: пакетная оптимальная диспетчеризация ----------
+    def _batch_tick(self):
+        self._batch_timer = False
+        if self.mechanism != "batch" or not self.pending:
+            return
+        # учёт собственных обязательств: не назначаем курьера, за которым уже
+        # числится активный заказ (защита от устаревших IDLE-убеждений)
+        occupied = {o["assigned"] for o in self.orders.values()
+                    if o["state"] in ("OFFERED", "ASSIGNED", "PICKED") and o["assigned"]}
+        idle = sorted(cid for cid, b in self.beliefs.items()
+                      if b["status"] == "IDLE" and cid not in occupied)
+        jobs = self._sorted_pending()
+        if not idle or not jobs:
+            return
+        cost = [[(manhattan(self.beliefs[cid]["pos"], self.cfg.depot)
+                  + manhattan(self.cfg.depot, self.orders[oid]["dest"]))
+                 / self.beliefs[cid]["speed"] for oid in jobs] for cid in idle]
+        for i, j in solve_assignment(cost):      # точное min-cost matching
+            cid, oid = idle[i], jobs[j]
+            o = self.orders[oid]
+            o["state"] = "OFFERED"
+            o["assigned"] = cid
+            self.pending.remove(oid)
+            self._mark_award(o, cid)
+            self.send(cid, "REQUEST", {"action": "assign", "order": self._payload(o)},
+                      protocol="assign", conv=oid)
+        if self.pending:
+            self.after(0.0, self._pump)          # новое окно для остатка пакета
 
     def _pump(self):
+        if self.mechanism == "batch":
+            if self.pending and not self._batch_timer:
+                self._batch_timer = True
+                self.after(self.cfg.batch_window, self._batch_tick)
+            return
+        if self.mechanism == "ssi" and self.auctions:
+            return                               # не более одного открытого лота
         for oid in self._sorted_pending():
             o = self.orders[oid]
             if self.mechanism == "central":
                 self._try_central(o)
             elif oid not in self.auctions and o["state"] == "NEW":
                 self._announce(o)
+                if self.mechanism == "ssi":
+                    break
 
     def _requeue(self, oid, delay=0.5):
         o = self.orders.get(oid)
@@ -101,6 +172,7 @@ class DispatcherAgent(Agent):
             o["state"] = "NEW"
             o["assigned"] = None
             self.pending.append(oid)
+            self.requeues += 1
             self.after(delay, self._pump)
 
     def _delivered(self, msg):
@@ -124,7 +196,7 @@ class DispatcherAgent(Agent):
     def handle(self, msg):
         p, c = msg.performative, msg.content
 
-        if p == "REQUEST" and "order" in c:                 # от клиента
+        if p == "REQUEST" and "order" in c:
             self._register(c["order"])
 
         elif p == "PROPOSE":
@@ -141,7 +213,7 @@ class DispatcherAgent(Agent):
                 if len(a["bids"]) + len(a["refused"]) >= self.cfg.n_couriers:
                     self._close(msg.conv)
 
-        elif p in ("FAILURE", "REFUSE"):                    # гонка/эгоизм при назначении
+        elif p in ("FAILURE", "REFUSE"):
             if self.orders.get(c.get("oid"), {}).get("assigned") == msg.sender:
                 self._requeue(c["oid"])
 

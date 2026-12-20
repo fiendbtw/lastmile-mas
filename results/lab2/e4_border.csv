@@ -1,0 +1,7 @@
+mechanism,seed,n_couriers,order_rate,batch_window,bid_timeout,delivered,undelivered,on_time_rate,avg_tardiness,max_tardiness,total_distance,makespan,messages,msgs_per_delivered,coord_bytes,bytes_per_delivered,dispatcher_share,races,requeues,avg_attempts,avg_cfp_rounds,avg_assign_delay,avg_belief_age,avg_coordination_time,fairness_jain,violations,peak_backlog,wall_ms
+cnp,1,6,0.08333,5.0,2.0,0,20,,0.0,0.0,0.0,600.0,78890,,16599758,,0.368,0,0,,207.85,,,,1.0,0,20,1801.5
+cnp,2,6,0.08333,5.0,2.0,0,20,,0.0,0.0,0.0,600.0,82462,,17369472,,0.368,0,0,,217.25,,,,1.0,0,20,1790.6
+cnp,3,6,0.08333,5.0,2.0,0,20,,0.0,0.0,0.0,600.4,66192,,13954030,,0.368,0,0,,174.75,,,,1.0,0,20,1432.2
+cnp,1,6,0.08333,5.0,2.5,20,0,1.0,0.0,0.0,342.0,266.5,705,35.25,146394,7319.7,0.696,4,4,1.2,1.25,2.6,,2.08,0.901,0,4,14.5
+cnp,2,6,0.08333,5.0,2.5,20,0,1.0,0.0,0.0,363.0,240.6,833,41.65,171299,8565.0,0.758,3,3,1.15,2.35,4.29,,1.85,0.952,0,2,17.3
+cnp,3,6,0.08333,5.0,2.5,20,0,1.0,0.0,0.0,394.0,346.0,669,33.45,138923,6946.1,0.704,0,0,1.0,1.15,2.82,,2.02,0.952,0,2,14.3
